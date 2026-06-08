@@ -1,0 +1,121 @@
+@startuml BlackCoffee_UseCaseDiagram
+!theme plain
+skinparam actorStyle awesome
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam ArrowColor #5a4633
+skinparam ArrowThickness 1.1
+
+skinparam actor {
+    BackgroundColor #fff7e8
+    BorderColor #5a4633
+    FontColor #2b2118
+}
+
+skinparam rectangle {
+    BackgroundColor #fffaf2
+    BorderColor #8a6b45
+    FontColor #2b2118
+}
+
+skinparam usecase {
+    BorderColor #7a5a36
+    FontColor #2b2118
+    BackgroundColor #ffffff
+    BackgroundColor<<customer>> #fff1d6
+    BackgroundColor<<staff>> #eaf6ff
+    BackgroundColor<<admin>> #eef7e8
+}
+
+left to right direction
+
+' ===== ACTORS =====
+actor "<&person>\nKhách hàng" as Customer
+actor "<&people>\nNhân viên" as Staff
+actor "<&cog>\nQuản lý" as Admin
+
+' ===== SYSTEM BOUNDARY =====
+rectangle "Hệ thống Black Coffee" {
+    package "<&person> Khách hàng" as CustomerLane #fff8eb {
+        usecase "Xem thực đơn" as UC1 <<customer>>
+        usecase "Đặt món" as UC2 <<customer>>
+        usecase "Thanh toán QR" as UC3 <<customer>>
+        usecase "Đặt bàn" as UC4 <<customer>>
+        usecase "Gửi đánh giá" as UC5 <<customer>>
+        usecase "Gửi yêu cầu hỗ trợ" as UC6 <<customer>>
+    }
+
+    package "<&people> Nhân viên" as StaffLane #f0f8ff {
+        usecase "Đăng nhập" as UC7 <<staff>>
+        usecase "Xem hồ sơ nhân viên" as UC8 <<staff>>
+        usecase "Xem lịch làm việc" as UC9 <<staff>>
+        usecase "Chấm công QR" as UC10 <<staff>>
+        usecase "Xem lịch sử chấm công" as UC11 <<staff>>
+        usecase "Gửi yêu cầu\nđổi ca/nghỉ phép" as UC12 <<staff>>
+        usecase "Quản lý đặt bàn" as UC13 <<staff>>
+        usecase "Quản lý đơn món" as UC14 <<staff>>
+    }
+
+    package "<&cog> Quản lý" as AdminLane #f3faed {
+        usecase "Xem Dashboard" as UC15 <<admin>>
+        usecase "Quản lý nhân viên" as UC16 <<admin>>
+        usecase "Quản lý sản phẩm" as UC17 <<admin>>
+        usecase "Quản lý ca làm việc" as UC18 <<admin>>
+        usecase "Phân công lịch làm" as UC19 <<admin>>
+        usecase "Tạo QR\nchấm công động" as UC20 <<admin>>
+        usecase "Xem log chấm công" as UC21 <<admin>>
+        usecase "Duyệt yêu cầu\nnhân viên" as UC22 <<admin>>
+        usecase "Quản lý đơn hàng" as UC23 <<admin>>
+        usecase "Quản lý đặt bàn\n(Admin)" as UC24 <<admin>>
+        usecase "Xem đánh giá" as UC25 <<admin>>
+        usecase "Báo cáo doanh thu" as UC26 <<admin>>
+    }
+}
+
+' ===== RELATIONSHIPS =====
+' Customer
+Customer --> UC1
+Customer --> UC2
+Customer --> UC3
+Customer --> UC4
+Customer --> UC5
+Customer --> UC6
+
+' Staff
+Staff --> UC7
+Staff --> UC8
+Staff --> UC9
+Staff --> UC10
+Staff --> UC11
+Staff --> UC12
+Staff --> UC13
+Staff --> UC14
+
+' Admin (inherits Staff capabilities)
+Admin --|> Staff
+Admin --> UC15
+Admin --> UC16
+Admin --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+Admin --> UC21
+Admin --> UC22
+Admin --> UC23
+Admin --> UC24
+Admin --> UC25
+Admin --> UC26
+
+' Include/Extend relationships
+UC2 ..> UC1 : <<include>>
+UC3 ..> UC2 : <<include>>
+UC10 ..> UC7 : <<include>>
+UC12 ..> UC7 : <<include>>
+UC13 ..> UC7 : <<include>>
+UC14 ..> UC7 : <<include>>
+UC20 ..> UC7 : <<include>>
+UC26 ..> UC15 : <<extend>>
+
+@enduml

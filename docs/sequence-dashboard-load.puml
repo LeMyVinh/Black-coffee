@@ -1,0 +1,23 @@
+@startuml BlackCoffee_Sequence_DashboardLoad
+
+title Sequence Diagram - Truy cập Dashboard
+
+actor "Quản lý" as Admin
+participant "Website" as Web
+participant "Controller" as Ctrl
+database "Database" as DB
+
+Admin -> Web: Mở /admin/dashboard
+Web -> Ctrl: Lấy dữ liệu (mặc định: 30 ngày)
+Ctrl -> DB: Truy vấn thống kê tổng quan
+DB --> Ctrl: Số nhân viên, sản phẩm, đơn hàng, đặt bàn
+Ctrl -> DB: Truy vấn orders theo ngày
+DB --> Ctrl: Danh sách orders
+Ctrl -> Ctrl: Tổng hợp doanh thu theo ngày
+Ctrl -> Ctrl: Phân trang (10 ngày/trang)
+Ctrl -> DB: Truy vấn top 5 món bán chạy
+DB --> Ctrl: Best sellers
+Ctrl --> Web: Render dashboard
+Web --> Admin: Hiển thị dashboard
+
+@enduml

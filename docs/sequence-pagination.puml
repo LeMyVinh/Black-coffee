@@ -1,0 +1,15 @@
+@startuml BlackCoffee_Sequence_Pagination
+
+title Sequence Diagram - Chuyển trang doanh thu
+
+actor "Quản lý" as Admin
+participant "Website" as Web
+participant "Controller" as Ctrl
+
+Admin -> Web: Click "Trang 2"
+Web -> Ctrl: Gửi page=2 (giữ nguyên date range)
+Ctrl -> Ctrl: Lấy dữ liệu trang 2
+Ctrl --> Web: Render trang 2
+Web --> Admin: Hiển thị 10 ngày tiếp theo
+
+@enduml

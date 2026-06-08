@@ -1,0 +1,25 @@
+@startuml BlackCoffee_Sequence_CreateQR
+
+title Sequence Diagram - Admin tạo QR chấm công động
+
+actor "Quản lý" as Admin
+participant "Website" as Web
+participant "Controller" as Ctrl
+database "Database" as DB
+
+Admin -> Web: Chọn ca + ngày + loại
+Web -> Ctrl: Tạo QR
+Ctrl -> Ctrl: Sinh token (TTL: 60s)
+Ctrl -> DB: Lưu token
+DB --> Ctrl: OK
+Ctrl -> Ctrl: Tạo QR code
+Ctrl --> Web: Hiển thị QR
+Web --> Admin: QR trên màn hình
+
+Web -> Web: Countdown 60s
+Web -> Ctrl: Auto reload
+Ctrl -> DB: Tạo token mới
+DB --> Ctrl: OK
+Ctrl --> Web: QR mới
+
+@enduml

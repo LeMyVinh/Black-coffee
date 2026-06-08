@@ -1,0 +1,91 @@
+@startuml BlackCoffee_ActivityDiagram_EmployeeRequest
+
+title Activity Diagram - Quy trình yêu cầu đổi ca/nghỉ phép
+
+|Nhân viên|
+start
+:Đăng nhập hệ thống;
+:Truy cập trang hồ sơ;
+:Nhấn "Gửi yêu cầu";
+
+:Chọn loại yêu cầu;
+note right
+  - Nghỉ phép (time_off)
+  - Đổi ca (shift_change)
+end note
+
+:Nhập tiêu đề;
+:Nhập nội dung chi tiết;
+note right
+  Ví dụ:
+  - Nghỉ phép: ngày nghỉ, lý do
+  - Đổi ca: tên người đổi, ca cũ, ca mới
+end note
+
+:Nhấn "Gửi yêu cầu";
+
+|Hệ thống|
+if (Thông tin đầy đủ?) then (không)
+  :Hiển thị lỗi validation;
+  |Nhân viên|
+  :Sửa thông tin;
+  |Hệ thống|
+else (có)
+  :Tạo employee_request;
+  note right
+    - employee_id
+    - type (time_off/shift_change)
+    - subject
+    - message
+    - status = 'pending'
+    - created_at = now()
+  end note
+  :Lưu vào database;
+  :Gửi thông báo cho quản lý;
+
+  |Nhân viên|
+  :Nhận xác nhận "Đã gửi";
+  :Xem danh sách yêu cầu;
+endif
+
+|Quản lý|
+:Nhận thông báo yêu cầu mới;
+:Truy cập trang quản lý yêu cầu;
+:Xem chi tiết yêu cầu;
+
+if (Quyết định?) then (duyệt)
+  |Hệ thống|
+  :Cập nhật status = 'approved';
+  :Ghi admin_note (nếu có);
+  :Gửi thông báo cho nhân viên;
+
+  if (Loại = time_off?) then (có)
+    :Ghi chú vào lịch làm việc;
+  else (shift_change)
+    :Cập nhật schedule;
+  endif
+else (từ chối)
+  |Hệ thống|
+  :Cập nhật status = 'rejected';
+  :Ghi lý do từ chối vào admin_note;
+  :Gửi thông báo cho nhân viên;
+endif
+
+|Nhân viên|
+:Nhận thông báo kết quả;
+:Xem chi tiết phản hồi;
+
+if (Kết quả = approved?) then (có)
+  :Cập nhật lịch cá nhân;
+  stop
+else (rejected)
+  :Đọc lý do từ chối;
+  if (Gửi lại?) then (có)
+    :Tạo yêu cầu mới;
+    detach
+  else (không)
+    stop
+  endif
+endif
+
+@enduml

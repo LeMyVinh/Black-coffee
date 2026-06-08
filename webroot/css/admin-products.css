@@ -1,0 +1,113 @@
+.admin-products-note {
+    color: #6f5d52;
+    margin-top: 8px;
+    font-size: 0.95rem;
+    margin-bottom: 18px;
+}
+
+.admin-category-panel {
+    margin-bottom: 32px;
+    background: #fff;
+    border: 1px solid #e7e2d8;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+}
+
+.category-title {
+    margin: 0;
+    padding: 20px 24px;
+    background: #f5efe9;
+    border-bottom: 1px solid #e7e2d8;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #3d2f23;
+}
+
+.admin-category-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.admin-category-table th,
+.admin-category-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f1e8dd;
+    text-align: left;
+    vertical-align: top;
+    color: #4c3829;
+}
+
+.admin-category-table th {
+    background: #fff;
+    color: #735d49;
+    font-weight: 700;
+}
+
+.admin-category-table tbody tr:hover {
+    background: #fcf7f0;
+}
+
+.admin-category-table td:last-child {
+    white-space: nowrap;
+}
+
+.admin-row-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.admin-row-actions a,
+.admin-row-actions button {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #d7c7b4;
+    background: #fff;
+    color: #4b3624;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+.admin-row-actions a:hover,
+.admin-row-actions button:hover {
+    background: #f5efea;
+}
+
+.admin-category-table td:first-child {
+    max-width: 240px;
+}
+
+.admin-category-table td:nth-child(3) {
+    color: #6f5d52;
+    max-width: 560px;
+}
+
+@media (max-width: 900px) {
+    .admin-category-table th,
+    .admin-category-table td {
+        padding: 14px 12px;
+    }
+}
+
+.product-thumbnail {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid #e7e2d8;
+}
+
+.product-image-cell {
+    width: 90px;
+}
+
+.product-no-image {
+    display: inline-block;
+    padding: 8px 10px;
+    background: #f5efe9;
+    color: #7f6a5a;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}

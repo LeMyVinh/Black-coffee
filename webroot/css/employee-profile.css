@@ -1,0 +1,456 @@
+/* =================================================================
+   Employee Profile / Dashboard
+   -----------------------------------------------------------------
+   Scope: prefix .ep- để KHÔNG đụng tới class hiện có (admin, auth,
+   employee-* cũ trong auth.css). Có thể giữ song song cả hai.
+
+   Design system mini:
+     --ep-coffee:    màu nâu chủ đạo (header, text quan trọng)
+     --ep-gold:      vàng accent (badge, hover)
+     --ep-cream:     nền card / sidebar
+     --ep-line:      viền nhẹ
+     --ep-muted:     text phụ
+================================================================= */
+:root {
+    --ep-coffee: #2b2118;
+    --ep-coffee-soft: #3b2c20;
+    --ep-gold: #c8932e;
+    --ep-gold-soft: #f0d896;
+    --ep-cream: #fbf7f2;
+    --ep-bg: #f6f3ef;
+    --ep-line: #e6dfd6;
+    --ep-muted: #7a6a5b;
+    --ep-text: #2b2118;
+    --ep-success: #2f8456;
+    --ep-warn: #d17f2f;
+    --ep-error: #b62d2d;
+    --ep-radius: 14px;
+    --ep-radius-sm: 8px;
+    --ep-shadow: 0 6px 24px rgba(42, 24, 17, 0.07);
+    --ep-shadow-lift: 0 10px 32px rgba(42, 24, 17, 0.12);
+}
+
+/* ---------- Shell ---------- */
+.ep-shell {
+    max-width: 1180px;
+    margin: 24px auto;
+    padding: 0 20px;
+    color: var(--ep-text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    display: grid;
+    gap: 24px;
+}
+
+/* ============================================================
+   HERO
+============================================================ */
+.ep-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--ep-radius);
+    background: #fff;
+    box-shadow: var(--ep-shadow);
+    padding: 28px 28px 18px;
+}
+.ep-hero-bg {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 100px;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(200,147,46,0.18), transparent 55%),
+        radial-gradient(circle at 80% 30%, rgba(43,33,24,0.20), transparent 60%),
+        linear-gradient(135deg, var(--ep-coffee), var(--ep-coffee-soft));
+    z-index: 0;
+}
+.ep-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    padding-top: 110px;
+    flex-wrap: wrap;
+}
+
+/* Avatar */
+.ep-avatar-wrap {
+    flex: 0 0 auto;
+    margin-top: -56px;
+}
+.ep-avatar {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--ep-cream);
+    border: 5px solid #fff;
+    box-shadow: 0 0 0 1px var(--ep-line), 0 12px 30px rgba(42,24,17,0.18);
+    display: block;
+}
+.ep-avatar-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ep-coffee);
+    font-weight: 800;
+    font-size: 3rem;
+    text-transform: uppercase;
+}
+
+.ep-hero-text {
+    flex: 1;
+    min-width: 240px;
+    padding-bottom: 6px;
+}
+.ep-eyebrow {
+    margin: 0 0 6px;
+    color: var(--ep-gold);
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+.ep-name {
+    margin: 0 0 8px;
+    font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+    line-height: 1.15;
+    color: var(--ep-coffee);
+    font-weight: 800;
+}
+.ep-meta {
+    margin: 0 0 10px;
+    color: var(--ep-muted);
+    font-size: 0.95rem;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.ep-role-chip {
+    background: var(--ep-cream);
+    color: var(--ep-coffee);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    border: 1px solid var(--ep-line);
+}
+.ep-intro {
+    margin: 0;
+    color: var(--ep-muted);
+    max-width: 60ch;
+    line-height: 1.65;
+    font-size: 0.95rem;
+}
+
+/* Quick action chips */
+.ep-quick-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--ep-line);
+}
+.ep-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--ep-cream);
+    color: var(--ep-coffee);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    border: 1px solid var(--ep-line);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.ep-chip:hover {
+    transform: translateY(-1px);
+    background: #fff;
+    box-shadow: var(--ep-shadow);
+}
+.ep-chip-primary {
+    background: var(--ep-coffee);
+    color: #fff;
+    border-color: var(--ep-coffee);
+}
+.ep-chip-primary:hover {
+    background: var(--ep-coffee-soft);
+    color: #fff;
+}
+
+/* ============================================================
+   STATS
+============================================================ */
+.ep-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+.ep-stat {
+    background: #fff;
+    border-radius: var(--ep-radius);
+    padding: 22px;
+    box-shadow: var(--ep-shadow);
+    border-left: 4px solid var(--ep-gold);
+}
+.ep-stat-label {
+    display: block;
+    color: var(--ep-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+.ep-stat-value {
+    margin: 0;
+    font-size: 2rem;
+    color: var(--ep-coffee);
+    font-weight: 800;
+    line-height: 1.1;
+}
+.ep-stat-muted {
+    color: var(--ep-muted);
+    font-size: 1.5rem;
+}
+.ep-stat-note {
+    margin: 8px 0 0;
+    color: var(--ep-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+/* ============================================================
+   GRID: main + side
+============================================================ */
+.ep-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 24px;
+}
+@media (max-width: 900px) {
+    .ep-grid { grid-template-columns: 1fr; }
+}
+
+.ep-main { display: grid; gap: 20px; }
+.ep-side { display: grid; gap: 20px; align-content: start; }
+
+/* ============================================================
+   CARDS
+============================================================ */
+.ep-card {
+    background: #fff;
+    border-radius: var(--ep-radius);
+    padding: 22px;
+    box-shadow: var(--ep-shadow);
+}
+.ep-card-cta {
+    background:
+        linear-gradient(135deg, rgba(200,147,46,0.08), rgba(43,33,24,0.05)),
+        #fff;
+    border: 1px dashed var(--ep-gold-soft);
+}
+.ep-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.ep-card-title {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--ep-coffee);
+    font-weight: 700;
+}
+.ep-muted {
+    color: var(--ep-muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 0 0 14px;
+}
+.ep-empty {
+    margin: 0;
+    color: var(--ep-muted);
+    font-style: italic;
+    padding: 18px;
+    background: var(--ep-cream);
+    border-radius: var(--ep-radius-sm);
+    text-align: center;
+}
+.ep-link {
+    color: var(--ep-gold);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+.ep-link:hover { color: var(--ep-coffee); }
+
+/* ============================================================
+   TABLE
+============================================================ */
+.ep-table-wrap {
+    overflow-x: auto;
+    margin: 0 -22px -22px; /* "bleed" cho table chạy hết chiều rộng card */
+}
+.ep-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+}
+.ep-table thead th {
+    background: var(--ep-cream);
+    color: var(--ep-coffee);
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--ep-line);
+}
+.ep-table tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--ep-line);
+    vertical-align: middle;
+}
+.ep-table tbody tr:hover {
+    background: #fafafa;
+}
+.ep-table tbody tr:last-child td { border-bottom: 0; }
+
+/* ============================================================
+   BADGE
+============================================================ */
+.ep-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+.ep-badge-ok   { background: #e3f3e8; color: var(--ep-success); }
+.ep-badge-wait { background: #fff3cd; color: #856404; }
+.ep-badge-warn { background: #fde4cd; color: var(--ep-warn); }
+.ep-badge-err  { background: #fbe1e1; color: var(--ep-error); }
+
+/* ============================================================
+   AVATAR FORM (file drop UI)
+============================================================ */
+.ep-avatar-form {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+/*
+ * "File drop" thực chất là 1 <label> bao quanh <input type=file>.
+ * Trải nghiệm: click vào toàn bộ vùng đều mở file picker (vì <label for=…>).
+ * Tradeoff: chưa hỗ trợ drag-drop thật (cần JS preventDefault + dataTransfer).
+ *   Có thể bổ sung sau, hiện UI vẫn gợi ý "kéo ảnh vào đây" cho UX cảm tính.
+ */
+.ep-file-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 22px;
+    border: 2px dashed var(--ep-line);
+    border-radius: var(--ep-radius-sm);
+    background: var(--ep-cream);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.ep-file-drop:hover {
+    border-color: var(--ep-gold);
+    background: #fff;
+}
+.ep-file-icon {
+    font-size: 1.6rem;
+    color: var(--ep-gold);
+    margin-bottom: 2px;
+}
+.ep-file-text {
+    color: var(--ep-coffee);
+    font-size: 0.92rem;
+}
+.ep-file-hint {
+    color: var(--ep-muted);
+    font-size: 0.78rem;
+}
+
+/* Ẩn native input nhưng vẫn focusable (accessibility-friendly) */
+.ep-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.ep-file-selected {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ep-coffee);
+    word-break: break-word;
+}
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+.ep-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: var(--ep-radius-sm);
+    border: 1px solid transparent;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ep-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--ep-shadow);
+}
+.ep-btn-primary {
+    background: var(--ep-coffee);
+    color: #fff;
+    border-color: var(--ep-coffee);
+}
+.ep-btn-primary:hover { background: var(--ep-coffee-soft); }
+.ep-btn-ghost {
+    background: #fff;
+    color: var(--ep-coffee);
+    border-color: var(--ep-coffee);
+}
+.ep-btn-ghost:hover { background: var(--ep-cream); }
+
+/* ============================================================
+   RESPONSIVE TWEAKS
+============================================================ */
+@media (max-width: 600px) {
+    .ep-hero { padding: 22px 18px 14px; }
+    .ep-hero-bg { height: 80px; }
+    .ep-hero-inner { padding-top: 90px; gap: 16px; }
+    .ep-avatar-wrap { margin-top: -48px; }
+    .ep-avatar { width: 108px; height: 108px; border-width: 4px; }
+    .ep-name { font-size: 1.45rem; }
+    .ep-quick-actions { gap: 8px; }
+    .ep-chip { padding: 7px 12px; font-size: 0.82rem; }
+}

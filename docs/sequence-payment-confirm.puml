@@ -1,0 +1,26 @@
+@startuml BlackCoffee_Sequence_PaymentConfirm
+
+title Sequence Diagram - Xác nhận thanh toán
+
+actor "Khách hàng" as Customer
+participant "Website" as Web
+participant "Controller" as Ctrl
+database "Database" as DB
+actor "Nhân viên" as Staff
+
+Customer -> Customer: Chuyển tiền qua app
+Staff -> Web: Kiểm tra giao dịch
+Web -> Ctrl: Cập nhật trạng thái
+Ctrl -> DB: Đánh dấu đã thanh toán
+DB --> Ctrl: OK
+Ctrl --> Web: Thành công
+Web --> Staff: Xác nhận
+
+Customer -> Web: Kiểm tra đơn hàng
+Web -> Ctrl: Lấy trạng thái
+Ctrl -> DB: Truy vấn order
+DB --> Ctrl: Đã thanh toán
+Ctrl --> Web: Chuyển trang xác nhận
+Web --> Customer: "Thanh toán thành công"
+
+@enduml

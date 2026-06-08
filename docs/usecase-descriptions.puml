@@ -1,0 +1,140 @@
+@startuml BlackCoffee_UseCaseDescriptions
+
+title Use Case Descriptions - Black Coffee System
+
+note as N1
+**UC1: Xem thực đơn**
+**Actor:** Khách hàng
+**Mô tả:** Khách hàng xem danh sách sản phẩm theo danh mục
+**Luồng chính:**
+1. Khách hàng truy cập trang thực đơn
+2. Hệ thống hiển thị danh sách sản phẩm và danh mục
+3. Khách hàng có thể lọc theo danh mục
+4. Hệ thống hiển thị sản phẩm đã lọc
+**Luồng thay thế:**
+- 3a. Khách hàng không lọc → hiển thị tất cả sản phẩm
+end note
+
+note as N2
+**UC2: Đặt món**
+**Actor:** Khách hàng
+**Mô tả:** Khách hàng chọn món và thêm vào giỏ hàng
+**Tiền điều kiện:** Đã xem thực đơn (UC1)
+**Luồng chính:**
+1. Khách hàng chọn sản phẩm
+2. Hệ thống hiển thị chi tiết sản phẩm
+3. Khách hàng nhập số lượng và ghi chú
+4. Khách hàng nhấn "Thêm vào giỏ"
+5. Hệ thống thêm vào giỏ hàng
+6. Khách hàng xem giỏ hàng
+**Luồng thay thế:**
+- 3a. Sản phẩm tạm ngừng → hiển thị thông báo
+- 6a. Giỏ trống → hiển thị empty state
+end note
+
+note as N3
+**UC3: Thanh toán QR**
+**Actor:** Khách hàng
+**Mô tả:** Khách hàng thanh toán đơn hàng qua QR ngân hàng
+**Tiền điều kiện:** Đã đặt món (UC2)
+**Luồng chính:**
+1. Khách hàng nhấn "Thanh toán"
+2. Khách hàng nhập tên và số điện thoại
+3. Hệ thống tạo đơn hàng (status: unpaid)
+4. Hệ thống hiển thị QR chuyển khoản MB Bank
+5. Khách hàng quét QR và chuyển tiền
+6. Nhân viên xác nhận giao dịch
+7. Hệ thống cập nhật trạng thái đơn → paid
+**Luồng thay thế:**
+- 2a. Thông tin không hợp lệ → hiển thị lỗi validation
+- 6a. Không nhận được tiền → đơn vẫn unpaid
+end note
+
+note as N4
+**UC10: Chấm công QR**
+**Actor:** Nhân viên
+**Mô tả:** Nhân viên quét QR động để check-in/check-out
+**Tiền điều kiện:** Đã đăng nhập (UC7)
+**Luồng chính:**
+1. Admin tạo QR động cho ca làm việc (UC20)
+2. Nhân viên mở camera chấm công
+3. Nhân viên quét QR code
+4. Hệ thống xác thực token (one-time, chưa hết hạn)
+5. Hệ thống ghi nhận check-in/check-out
+6. Hiển thị thông báo thành công
+**Luồng thay thế:**
+- 4a. Token hết hạn → hiển thị lỗi "QR đã hết hạn"
+- 4b. Token đã dùng → hiển thị lỗi "QR đã được sử dụng"
+- 4c. Không có ca làm → hiển thị lỗi "Không tìm thấy ca"
+end note
+
+note as N5
+**UC12: Gửi yêu cầu đổi ca/nghỉ phép**
+**Actor:** Nhân viên
+**Mô tả:** Nhân viên gửi yêu cầu cho quản lý
+**Tiền điều kiện:** Đã đăng nhập (UC7)
+**Luồng chính:**
+1. Nhân viên chọn loại yêu cầu (nghỉ phép/đổi ca)
+2. Nhân viên nhập tiêu đề và nội dung chi tiết
+3. Nhân viên nhấn "Gửi yêu cầu"
+4. Hệ thống lưu yêu cầu (status: pending)
+5. Quản lý nhận thông báo
+6. Quản lý duyệt/từ chối (UC22)
+7. Nhân viên nhận thông báo kết quả
+**Luồng thay thế:**
+- 2a. Thiếu thông tin → hiển thị lỗi validation
+end note
+
+note as N6
+**UC15: Xem Dashboard**
+**Actor:** Quản lý
+**Mô tả:** Quản lý xem tổng quan hoạt động kinh doanh
+**Tiền điều kiện:** Đã đăng nhập với role admin
+**Luồng chính:**
+1. Quản lý truy cập Dashboard
+2. Hệ thống hiển thị thống kê tổng quan
+3. Quản lý chọn khoảng ngày (from-to)
+4. Hệ thống tính toán doanh thu trong khoảng
+5. Hiển thị bảng doanh thu chi tiết (phân trang)
+6. Hiển thị top 5 món bán chạy
+**Luồng thay thế:**
+- 3a. Không chọn ngày → mặc định 30 ngày gần nhất
+- 5a. Nhiều hơn 10 ngày → hiển thị pagination
+end note
+
+note as N7
+**UC20: Tạo QR chấm công động**
+**Actor:** Quản lý
+**Mô tả:** Tạo QR code động cho nhân viên chấm công
+**Tiền điều kiện:** Đã đăng nhập với role admin
+**Luồng chính:**
+1. Quản lý chọn ca làm việc
+2. Quản lý chọn ngày làm việc
+3. Quản lý chọn loại QR (check-in/check-out)
+4. Quản lý nhấn "Bắt đầu phát QR"
+5. Hệ thống tạo token (TTL: 60s, one-time-use)
+6. Hệ thống hiển thị QR code
+7. Sau 60s, trang tự động reload → tạo QR mới
+**Luồng thay thế:**
+- 7a. Admin tắt JS → dùng meta refresh fallback
+end note
+
+note as N8
+**UC26: Báo cáo doanh thu**
+**Actor:** Quản lý
+**Mô tả:** Xem báo cáo doanh thu theo khoảng ngày tùy chỉnh
+**Tiền điều kiện:** Đang ở Dashboard (UC15)
+**Luồng chính:**
+1. Quản lý nhập ngày bắt đầu và kết thúc
+2. Quản lý nhấn "Áp dụng"
+3. Hệ thống query orders trong khoảng
+4. Hệ thống tổng hợp doanh thu theo ngày
+5. Hiển thị summary: tổng doanh thu, TB/ngày, TB/đơn
+6. Hiển thị bảng chi tiết với bar chart
+7. Hiển thị pagination nếu > 10 ngày
+**Luồng thay thế:**
+- 1a. Chọn quick range (hôm nay, 7 ngày, 30 ngày...)
+- 7a. Click trang khác → giữ nguyên filter
+end note
+
+@enduml

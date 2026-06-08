@@ -1,0 +1,21 @@
+@startuml BlackCoffee_Sequence_DateRangeFilter
+
+title Sequence Diagram - Lọc doanh thu theo khoảng ngày
+
+actor "Quản lý" as Admin
+participant "Website" as Web
+participant "Controller" as Ctrl
+database "Database" as DB
+
+Admin -> Web: Nhập from-to + nhấn "Áp dụng"
+Web -> Ctrl: Gửi date range
+Ctrl -> DB: Truy vấn orders trong khoảng
+DB --> Ctrl: Orders
+Ctrl -> Ctrl: Tổng hợp doanh thu
+Ctrl -> Ctrl: Phân trang
+Ctrl -> DB: Truy vấn best sellers
+DB --> Ctrl: Top 5
+Ctrl --> Web: Render với filter mới
+Web --> Admin: Hiển thị doanh thu theo khoảng đã chọn
+
+@enduml

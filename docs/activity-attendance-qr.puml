@@ -1,0 +1,88 @@
+@startuml BlackCoffee_ActivityDiagram_AttendanceQR
+
+title Activity Diagram - Quy trình chấm công QR động
+
+|Quản lý|
+start
+:Truy cập trang QR chấm công;
+:Chọn ca làm việc;
+:Chọn ngày làm việc;
+:Chọn loại (check-in/check-out);
+:Nhấn "Bắt đầu phát QR";
+
+|Hệ thống|
+:Lưu lựa chọn vào session;
+:Tạo token ngẫu nhiên (32 bytes);
+:Lưu vào attendance_qr_tokens;
+note right
+  - token (unique)
+  - shift_id
+  - work_date
+  - qr_action (checkIn/checkOut)
+  - expires_at (now + 60s)
+  - used = false
+end note
+:Sinh QR code từ URL + token;
+:Hiển thị QR trên màn hình;
+:Bật countdown 60s (JS);
+
+fork
+  |Hệ thống|
+  :Chờ 60 giây;
+  :Auto reload trang;
+  :Tạo token mới;
+  detach
+fork again
+  |Nhân viên|
+  :Mở camera chấm công;
+  :Quét QR code;
+
+  |Hệ thống|
+  :Nhận token từ URL;
+  :Tìm token trong DB;
+
+  if (Token tồn tại?) then (không)
+    :Trả lỗi "Token không hợp lệ";
+    stop
+  else (có)
+    if (Token đã hết hạn?) then (có)
+      :Trả lỗi "QR đã hết hạn";
+      stop
+    else (không)
+      if (Token đã dùng?) then (có)
+        :Trả lỗi "QR đã được sử dụng";
+        stop
+      else (không)
+        :Lấy employee_id từ session;
+        :Tìm schedule (employee_id, shift_id, work_date);
+
+        if (Schedule tồn tại?) then (không)
+          :Trả lỗi "Không tìm thấy ca làm";
+          stop
+        else (có)
+          if (qr_action = checkIn?) then (có)
+            :Tạo attendance record;
+            :Ghi check_in = now();
+          else (checkOut)
+            :Tìm attendance chưa check-out;
+            if (Tìm thấy?) then (có)
+              :Cập nhật check_out = now();
+            else (không)
+              :Trả lỗi "Chưa check-in";
+              stop
+            endif
+          endif
+
+          :Đánh dấu token.used = true;
+          :Trả thông báo thành công;
+
+          |Nhân viên|
+          :Nhận xác nhận chấm công;
+          stop
+        endif
+      endif
+    endif
+  endif
+end fork
+
+@enduml

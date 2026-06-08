@@ -1,0 +1,15 @@
+@startuml BlackCoffee_Sequence_AddToCart
+
+title Sequence Diagram - Thêm món vào giỏ hàng
+
+actor "Khách hàng" as Customer
+participant "Website" as Web
+participant "Controller" as Ctrl
+
+Customer -> Web: Chọn sản phẩm
+Web -> Ctrl: Thêm vào giỏ
+Ctrl -> Ctrl: Lưu vào session
+Ctrl --> Web: Cập nhật giỏ hàng
+Web --> Customer: Hiển thị giỏ
+
+@enduml

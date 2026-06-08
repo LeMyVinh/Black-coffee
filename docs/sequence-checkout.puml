@@ -1,0 +1,22 @@
+@startuml BlackCoffee_Sequence_Checkout
+
+title Sequence Diagram - Thanh toán đơn hàng
+
+actor "Khách hàng" as Customer
+participant "Website" as Web
+participant "Controller" as Ctrl
+database "Database" as DB
+
+Customer -> Web: Nhấn "Thanh toán"
+Web -> Ctrl: Gửi thông tin (tên, SĐT)
+Ctrl -> DB: Tạo customer
+DB --> Ctrl: customer_id
+Ctrl -> DB: Tạo order (unpaid)
+DB --> Ctrl: order_id
+Ctrl -> DB: Tạo order_details
+DB --> Ctrl: OK
+Ctrl -> Ctrl: Sinh QR chuyển khoản
+Ctrl --> Web: Hiển thị QR
+Web --> Customer: Quét QR để thanh toán
+
+@enduml

@@ -1,0 +1,76 @@
+@startuml BlackCoffee_ActivityDiagram_OrderFlow
+
+title Activity Diagram - Quy trình đặt món và thanh toán
+
+|Khách hàng|
+start
+:Truy cập trang thực đơn;
+
+|Hệ thống|
+:Hiển thị danh sách sản phẩm;
+
+|Khách hàng|
+:Chọn sản phẩm;
+:Xem chi tiết món;
+
+if (Món có sẵn?) then (có)
+  :Nhập số lượng và ghi chú;
+  :Thêm vào giỏ hàng;
+
+  if (Tiếp tục mua?) then (có)
+    :Quay lại menu;
+    detach
+  else (không)
+    :Xem giỏ hàng;
+  endif
+else (không)
+  :Hiển thị "Tạm ngừng";
+  stop
+endif
+
+if (Giỏ hàng trống?) then (có)
+  :Hiển thị empty state;
+  stop
+else (không)
+  :Nhấn "Thanh toán";
+endif
+
+:Nhập tên và SĐT;
+
+|Hệ thống|
+if (Thông tin hợp lệ?) then (không)
+  :Hiển thị lỗi validation;
+  |Khách hàng|
+  :Sửa thông tin;
+  |Hệ thống|
+else (có)
+  :Tạo customer record;
+  :Tạo order (status: unpaid);
+  :Tạo order_details;
+  :Sinh QR chuyển khoản MB Bank;
+  :Hiển thị QR + thông tin CK;
+endif
+
+|Khách hàng|
+:Quét QR bằng app ngân hàng;
+:Chuyển tiền;
+
+|Nhân viên|
+:Kiểm tra giao dịch ngân hàng;
+
+if (Nhận được tiền?) then (có)
+  |Hệ thống|
+  :Cập nhật order.payment_status = 'paid';
+  :Cập nhật order.paid_at = now();
+  :Gửi thông báo thành công;
+
+  |Khách hàng|
+  :Nhận xác nhận đơn hàng;
+  stop
+else (không)
+  |Nhân viên|
+  :Liên hệ khách hàng;
+  stop
+endif
+
+@enduml

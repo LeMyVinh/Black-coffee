@@ -1,0 +1,34 @@
+@startuml BlackCoffee_Sequence_WalkInOrder
+
+title Sequence Diagram - Khách walk-in đặt món tại quầy
+
+actor "Khách hàng" as Customer
+actor "Nhân viên" as Staff
+participant "Website (POS)" as Web
+participant "Controller" as Ctrl
+database "Database" as DB
+
+Customer -> Staff: Đến quầy gọi món
+Staff -> Web: Mở trang Staff/Orders
+Web -> Ctrl: Lấy danh sách món
+Ctrl -> DB: Truy vấn products
+DB --> Ctrl: Danh sách món
+Ctrl --> Web: Hiển thị menu
+Web --> Staff: Menu sản phẩm
+
+Staff -> Web: Chọn món theo yêu cầu khách
+Web -> Ctrl: Thêm vào order
+Ctrl -> Ctrl: Lưu vào session
+
+Staff -> Web: Xác nhận đơn
+Web -> Ctrl: Tạo đơn hàng
+Ctrl -> DB: Tạo customer (walk-in)
+DB --> Ctrl: customer_id
+Ctrl -> DB: Tạo order (in_store)
+DB --> Ctrl: order_id
+Ctrl -> DB: Tạo order_details
+DB --> Ctrl: OK
+Ctrl --> Web: Đơn đã tạo
+Web --> Staff: Hiển thị đơn
+
+@enduml

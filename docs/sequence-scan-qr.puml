@@ -1,0 +1,34 @@
+@startuml BlackCoffee_Sequence_ScanQR
+
+title Sequence Diagram - Nhân viên quét QR chấm công
+
+actor "Nhân viên" as Employee
+participant "Website" as Web
+participant "Controller" as Ctrl
+database "Database" as DB
+
+Employee -> Web: Quét QR code
+Web -> Ctrl: Gửi token
+Ctrl -> DB: Kiểm tra token
+
+alt Token không hợp lệ
+    Ctrl --> Web: Lỗi
+    Web --> Employee: "Token không hợp lệ"
+else Token hợp lệ
+    Ctrl -> DB: Tìm ca làm việc
+    DB --> Ctrl: schedule
+
+    alt Check-in
+        Ctrl -> DB: Ghi check_in
+    else Check-out
+        Ctrl -> DB: Ghi check_out
+    end
+
+    DB --> Ctrl: OK
+    Ctrl -> DB: Đánh dấu token đã dùng
+    DB --> Ctrl: OK
+    Ctrl --> Web: Thành công
+    Web --> Employee: "Chấm công thành công"
+end
+
+@enduml
