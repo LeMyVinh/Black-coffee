@@ -30,7 +30,14 @@ $searchQuery = $searchQuery ?? '';
             <td><?= h($row->check_in) ?></td>
             <td><?= h($row->check_out) ?></td>
             <td><?= h($row->status) ?></td>
-            <td class="admin-row-actions"><?= $this->Html->link('Sửa', ['action' => 'edit', $row->attendance_id]) ?></td>
+            <td class="admin-row-actions">
+                <?= $this->Html->link('✏️ Sửa', ['action' => 'edit', $row->attendance_id], ['class' => 'btn-edit']) ?>
+                <?= $this->Form->postLink(
+                    '🗑 Xóa',
+                    ['action' => 'delete', $row->attendance_id],
+                    ['class' => 'btn-delete', 'confirm' => 'Xóa bản ghi chấm công #' . $row->attendance_id . '?']
+                ) ?>
+            </td>
         </tr>
         <?php endforeach; ?>
     </tbody>

@@ -37,16 +37,16 @@ $this->assign('title', 'Đặt bàn mới');
              */
             ?>
             <?= $this->Form->control('name', [
-                'label' => '<span class="label-icon">👤</span> Họ và tên',
-                'escape' => false,
-                'required' => true,
-                'placeholder' => 'Nguyễn Văn A',
-                'maxlength' => 80,
-                'pattern' => '[A-Za-zÀ-ỹ\s\'\.\-]{2,80}',
-                'title' => 'Họ tên chỉ gồm chữ cái và khoảng trắng (2–80 ký tự).',
+                'label'        => '<span class="label-icon">👤</span> Họ và tên',
+                'escape'       => false,
+                'required'     => true,
+                'placeholder'  => 'Nguyễn Văn A',
+                'maxlength'    => 80,
+                'pattern'      => '[A-Za-zÀ-ỹ\s\'\.\-]{2,80}',
+                'title'        => 'Họ tên chỉ gồm chữ cái và khoảng trắng (2–80 ký tự).',
                 'autocomplete' => 'name',
-                'value' => $customerProfile['name'] ?? null,
-                'readonly' => !empty($customerProfile),
+                'value'        => $customerProfile['name'] ?? null,
+                'readonly'     => !empty($customerProfile),
             ]) ?>
             <?php
             /*
@@ -58,18 +58,18 @@ $this->assign('title', 'Đặt bàn mới');
              */
             ?>
             <?= $this->Form->control('phone', [
-                'label' => '<span class="label-icon">📞</span> Số điện thoại',
-                'escape' => false,
-                'required' => true,
-                'placeholder' => '0901234567',
-                'type' => 'tel',
-                'inputmode' => 'numeric',
-                'maxlength' => 15,
-                'pattern' => '0(3|5|7|8|9)[0-9]{8}',
-                'title' => 'SĐT 10 số, bắt đầu bằng 03/05/07/08/09.',
+                'label'        => '<span class="label-icon">📞</span> Số điện thoại',
+                'escape'       => false,
+                'required'     => true,
+                'placeholder'  => '0901234567',
+                'type'         => 'tel',
+                'inputmode'    => 'numeric',
+                'maxlength'    => 15,
+                'pattern'      => '0(3|5|7|8|9)[0-9]{8}',
+                'title'        => 'SĐT 10 số, bắt đầu bằng 03/05/07/08/09.',
                 'autocomplete' => 'tel',
-                'value' => $customerProfile['phone'] ?? null,
-                'readonly' => !empty($customerProfile),
+                'value'        => $customerProfile['phone'] ?? null,
+                'readonly'     => !empty($customerProfile),
             ]) ?>
         </div>
 
@@ -81,31 +81,30 @@ $this->assign('title', 'Đặt bàn mới');
         <?php endif; ?>
 
         <?= $this->Form->control('reservation_time', [
-            'type' => 'datetime-local',
-            'label' => '<span class="label-icon">📅</span> Thời gian đặt',
-            'escape' => false,
+            'type'     => 'datetime-local',
+            'label'    => '<span class="label-icon">📅</span> Thời gian đặt',
+            'escape'   => false,
             'required' => true,
         ]) ?>
 
         <?= $this->Form->control('table_id', [
-            'type' => 'select',
-            'options' => $tables,
-            'label' => '<span class="label-icon">🪑</span> Chọn bàn',
-            'escape' => false,
-            'empty' => '-- Chọn bàn --',
+            'type'     => 'select',
+            'options'  => $tables,
+            'label'    => '<span class="label-icon">🪑</span> Chọn bàn',
+            'escape'   => false,
+            'empty'    => '-- Chọn bàn --',
             'required' => true,
         ]) ?>
 
         <?= $this->Form->control('number_of_people', [
-            'type' => 'number',
-            'label' => '<span class="label-icon">👥</span> Số lượng người',
-            'escape' => false,
-            'min' => 1,
-            'max' => 50,
+            'type'     => 'number',
+            'label'    => '<span class="label-icon">👥</span> Số lượng người',
+            'escape'   => false,
+            'min'      => 1,
+            'max'      => 50,
             'required' => true,
-            'value' => 2,
-            'id' => 'number-of-people',
-            '@change' => 'updateDepositAmount()',
+            'value'    => 2,
+            'id'       => 'number-of-people',
         ]) ?>
 
         <div class="deposit-display">
@@ -139,25 +138,23 @@ function formatCurrency(amount) {
 }
 
 function updateDepositAmount() {
-    const peopleInput = document.getElementById('number-of-people');
+    const peopleInput   = document.getElementById('number-of-people');
     const depositDisplay = document.getElementById('deposit-display');
-    const depositHidden = document.getElementById('deposit-amount-hidden');
-    
-    const people = parseInt(peopleInput.value) || 1;
+    const depositHidden  = document.getElementById('deposit-amount-hidden');
+
+    const people  = parseInt(peopleInput.value) || 1;
     const deposit = calculateDeposit(people);
-    
+
     depositDisplay.textContent = formatCurrency(deposit);
-    depositHidden.value = deposit;
+    depositHidden.value        = deposit;
 }
 
-// Initialize on page load
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const peopleInput = document.getElementById('number-of-people');
     if (peopleInput) {
-        peopleInput.addEventListener('input', updateDepositAmount);
+        peopleInput.addEventListener('input',  updateDepositAmount);
         peopleInput.addEventListener('change', updateDepositAmount);
-        // Initialize with default value
-        updateDepositAmount();
+        updateDepositAmount(); // khởi tạo giá trị ban đầu
     }
 });
 </script>

@@ -2,8 +2,11 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Review $review
+ * @var array|null $customerProfile
+ * @var array $formDefaults
  */
 $this->assign('title', 'Gửi đánh giá');
+$formDefaults = $formDefaults ?? ['name' => '', 'phone' => ''];
 ?>
 
 <section class="rv-page">
@@ -52,7 +55,21 @@ $this->assign('title', 'Gửi đánh giá');
                     <p>Chỉ mất 1 phút để giúp chúng tôi tốt hơn</p>
                 </div>
 
-                <?= $this->Form->create($review, ['class' => 'rv-form']) ?>
+                <?php
+                // BUG FIX: Dùng create(null) vì name/phone không thuộc entity Review.
+                // Nếu bind $review, CakePHP bỏ qua default → field trống dù đã đăng nhập.
+                ?>
+                <?= $this->Form->create(null, ['class' => 'rv-form']) ?>
+
+                    <?php if (!empty($customerProfile)): ?>
+                        <div class="rv-login-notice">
+                            <span>👤</span>
+                            <div>
+                                <strong>Đang đăng nhập:</strong> <?= h($customerProfile['name']) ?>
+                                <small>Đánh giá sẽ được gắn với tài khoản của bạn</small>
+                            </div>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="rv-rating-block">
                         <label class="rv-label">Bạn cho chúng tôi mấy sao?</label>
@@ -79,6 +96,8 @@ $this->assign('title', 'Gửi đánh giá');
                                     'title' => 'Họ tên chỉ gồm chữ cái và khoảng trắng (2–80 ký tự).',
                                     'autocomplete' => 'name',
                                     'class' => 'rv-input',
+                                    'default' => $formDefaults['name'],
+                                    'readonly' => !empty($customerProfile),
                                 ]) ?>
                             </div>
                         </div>
@@ -98,6 +117,8 @@ $this->assign('title', 'Gửi đánh giá');
                                     'title' => 'SĐT 10 số, bắt đầu bằng 03/05/07/08/09.',
                                     'autocomplete' => 'tel',
                                     'class' => 'rv-input',
+                                    'default' => $formDefaults['phone'],
+                                    'readonly' => !empty($customerProfile),
                                 ]) ?>
                             </div>
                         </div>
@@ -292,6 +313,64 @@ $this->assign('title', 'Gửi đánh giá');
 .rv-form-header p { color: #7a6a5b; margin: 0; font-size: 14px; }
 
 .rv-form { display: flex; flex-direction: column; gap: 20px; }
+
+.rv-product-banner {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #fff8e7 0%, #ffeec8 100%);
+    border-radius: 12px;
+    border: 1px solid rgba(245, 201, 123, 0.5);
+}
+.rv-product-img {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+    background-color: #e8e2da;
+    flex-shrink: 0;
+}
+.rv-product-banner small {
+    display: block;
+    font-size: 11px;
+    color: #7a6a5b;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+}
+.rv-product-banner strong {
+    color: #2b2118;
+    font-size: 15px;
+}
+
+.rv-login-notice {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 14px;
+    background: #f1faf3;
+    border-left: 3px solid #155724;
+    border-radius: 8px;
+    font-size: 13px;
+}
+.rv-login-notice > span {
+    font-size: 20px;
+}
+.rv-login-notice strong { color: #155724; }
+.rv-login-notice small {
+    display: block;
+    color: #5a4d40;
+    font-size: 11px;
+    margin-top: 2px;
+}
+.rv-input[readonly] {
+    background: #f5f0e6 !important;
+    color: #2b2118;
+    cursor: not-allowed;
+}
+
 .rv-label {
     display: block;
     font-size: 13px;

@@ -50,9 +50,12 @@ class ReservationsController extends AppController
     public function index()
     {
         $searchQuery = $this->adminSearchQuery();
+        // Order: ưu tiên các booking chưa xử lý lên trước (0), các booking đã xử
+        // lý/đã xác nhận/hoàn thành xuống sau (1). Sau đó sắp theo thời gian mới nhất.
+        $orderExpr = "(CASE WHEN Reservations.status = 'pending' OR Reservations.deposit_status IN ('unpaid','awaiting') THEN 0 ELSE 1 END)";
         $query = $this->Reservations->find()
             ->contain(['Customers', 'CafeTables'])
-            ->orderByDesc('reservation_time');
+            ->order([$orderExpr => 'ASC', 'Reservations.reservation_time' => 'DESC']);
 
         if ($searchQuery !== '') {
             $like = '%' . $this->escapeLike($searchQuery) . '%';
@@ -71,7 +74,7 @@ class ReservationsController extends AppController
         }
 
         // BUG FIX (#14): paginate thay vì $query->all() — tránh load 1000+ row vào RAM.
-        $this->paginate = ['limit' => 25, 'maxLimit' => 100];
+        $this->paginate = ['limit' => 15, 'maxLimit' => 100];
         $reservations = $this->paginate($query);
 
         $this->set(compact('reservations', 'searchQuery'));

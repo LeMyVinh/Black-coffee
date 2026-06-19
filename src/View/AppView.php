@@ -38,5 +38,10 @@ class AppView extends View
      */
     public function initialize(): void
     {
+        // Ensure commonly used view helpers are available in all templates.
+        $this->loadHelper('Html');
+        $this->loadHelper('Form');
+        $this->loadHelper('Paginator');
+        $this->loadHelper('Flash');
     }
 }

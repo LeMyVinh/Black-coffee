@@ -127,4 +127,19 @@ $searchQuery = $searchQuery ?? '';
         <?php endforeach; ?>
     </tbody>
 </table>
+
+    <?php if ($this->Paginator->total() > 1): ?>
+    <nav class="admin-pagination" aria-label="Phân trang đặt bàn">
+        <ul class="pagination">
+            <?= $this->Paginator->first('« Đầu') ?>
+            <?= $this->Paginator->prev('‹ Trước') ?>
+            <?= $this->Paginator->numbers(['modulus' => 5]) ?>
+            <?= $this->Paginator->next('Sau ›') ?>
+            <?= $this->Paginator->last('Cuối »') ?>
+        </ul>
+    </nav>
+    <?php endif; ?>
+    <p class="admin-pagination-counter">
+        <?= $this->Paginator->counter('Trang {{page}}/{{pages}} · tổng {{count}} đặt bàn') ?>
+    </p>
 <?php endif; ?>

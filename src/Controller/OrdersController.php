@@ -213,8 +213,13 @@ class OrdersController extends AppController
                 if (empty($orderDetails)) {
                     $this->Flash->error('Giỏ hàng không còn sản phẩm hợp lệ để đặt.');
                 } else {
+                    // BUG FIX: Gắn reservation_id khi khách có đặt bàn đã xác nhận cọc.
+                    // Trước đây order tạo ra không link booking → trang pay không trừ được tiền cọc.
+                    $linkableReservation = $this->findLinkableReservation((int)$customer->customer_id);
+
                     $order = $this->fetchTable('Orders')->patchEntity($order, [
                         'customer_id' => $customer->customer_id,
+                        'reservation_id' => $linkableReservation?->reservation_id,
                         'order_date' => FrozenTime::now(),
                         'total_amount' => $total,
                         'status' => 'pending',
@@ -247,7 +252,17 @@ class OrdersController extends AppController
             }
         }
 
-        $this->set(compact('order', 'cart', 'products', 'total', 'customerProfile'));
+        // Hiển thị preview tiền cọc sẽ được trừ (nếu khách có booking đã xác nhận).
+        $paymentPreview = ['deposit' => 0.0, 'payable' => $total];
+        if ($customerProfile) {
+            $linkable = $this->findLinkableReservation((int)$customerProfile['customer_id']);
+            if ($linkable && (float)$linkable->deposit_amount > 0) {
+                $paymentPreview['deposit'] = (float)$linkable->deposit_amount;
+                $paymentPreview['payable'] = max(0.0, $total - $paymentPreview['deposit']);
+            }
+        }
+
+        $this->set(compact('order', 'cart', 'products', 'total', 'customerProfile', 'paymentPreview'));
     }
 
     /**
@@ -283,7 +298,7 @@ class OrdersController extends AppController
     public function pay(int $id)
     {
         $order = $this->fetchTable('Orders')->get($id, [
-            'contain' => ['Customers', 'OrderDetails.Products'],
+            'contain' => ['Customers', 'OrderDetails.Products', 'Reservations'],
         ]);
 
         if ($this->request->is('post')) {
@@ -325,7 +340,96 @@ class OrdersController extends AppController
             }
         }
 
-        $this->set(compact('order'));
+        // BUG FIX: Đơn cũ có thể thiếu reservation_id — tự tìm booking hợp lệ để trừ cọc.
+        $order = $this->resolveOrderReservation($order);
+        $paymentSummary = $this->buildPaymentSummary($order);
+
+        $this->set(compact('order', 'paymentSummary'));
+    }
+
+    /**
+     * Tìm booking đang active của khách để gắn vào order mới.
+     *
+     * Điều kiện nghiệp vụ:
+     *   - deposit_status = 'paid' (admin đã xác nhận cọc — mới được offset vào bill).
+     *   - status ∈ pending|confirmed|serving (booking còn hiệu lực).
+     *   - reservation_time chưa quá 3 giờ (cho phép khách đến trễ nhẹ).
+     *
+     * Lấy booking gần nhất theo thời gian đặt.
+     */
+    protected function findLinkableReservation(int $customerId): ?\App\Model\Entity\Reservation
+    {
+        if ($customerId <= 0) {
+            return null;
+        }
+
+        $cutoff = FrozenTime::now()->subHours(3);
+
+        return $this->fetchTable('Reservations')->find()
+            ->where([
+                'Reservations.customer_id' => $customerId,
+                'Reservations.deposit_status' => 'paid',
+                'Reservations.status IN' => ['pending', 'confirmed', 'serving'],
+                'Reservations.reservation_time >=' => $cutoff,
+            ])
+            ->orderByAsc('Reservations.reservation_time')
+            ->first();
+    }
+
+    /**
+     * Gắn reservation vào order nếu thiếu (retro-fix cho đơn tạo trước khi có logic link).
+     *
+     * Persist reservation_id về DB để staff/admin đối soát nhất quán.
+     */
+    protected function resolveOrderReservation(\App\Model\Entity\Order $order): \App\Model\Entity\Order
+    {
+        if (!empty($order->reservation)) {
+            return $order;
+        }
+
+        $customerId = (int)($order->customer_id ?? 0);
+        if ($customerId <= 0) {
+            return $order;
+        }
+
+        $reservation = $this->findLinkableReservation($customerId);
+        if (!$reservation) {
+            return $order;
+        }
+
+        $order->reservation = $reservation;
+        if (empty($order->reservation_id)) {
+            $order->reservation_id = $reservation->reservation_id;
+            $this->fetchTable('Orders')->save($order);
+        }
+
+        return $order;
+    }
+
+    /**
+     * Tính số tiền khách thực sự phải CK sau khi trừ tiền cọc đặt bàn.
+     *
+     * @return array{raw_total: float, deposit: float, payable: float}
+     */
+    protected function buildPaymentSummary(\App\Model\Entity\Order $order): array
+    {
+        $rawTotal = (float)$order->total_amount;
+        $deposit = 0.0;
+
+        $reservation = $order->reservation ?? null;
+        if (
+            $reservation
+            && (float)($reservation->deposit_amount ?? 0) > 0
+            && ($reservation->deposit_status ?? '') === 'paid'
+        ) {
+            $deposit = (float)$reservation->deposit_amount;
+        }
+
+        return [
+            'raw_total' => $rawTotal,
+            'deposit' => $deposit,
+            'payable' => max(0.0, $rawTotal - $deposit),
+        ];
     }
 
     /**

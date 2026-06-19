@@ -25,7 +25,11 @@ class ReviewsController extends AppController
     {
         $reviews = $this->Reviews->find()
             ->contain(['Customers'])
-            ->where(['Reviews.is_visible' => true])
+            // Chỉ hiển thị đánh giá toàn quán — không gắn món cụ thể.
+            ->where([
+                'Reviews.is_visible' => true,
+                'Reviews.product_id IS' => null,
+            ])
             ->orderByDesc('Reviews.created_at')
             ->all();
 
@@ -37,14 +41,29 @@ class ReviewsController extends AppController
      */
     public function add()
     {
+        // Chặn URL cũ dạng /reviews/add?product_id=… (đánh giá món đã bị vô hiệu).
+        if ((int)$this->request->getQuery('product_id', 0) > 0) {
+            $this->Flash->error('Hệ thống chỉ nhận đánh giá về trải nghiệm quán, không đánh giá từng món.');
+            return $this->redirect(['action' => 'add']);
+        }
+
         $review = $this->Reviews->newEmptyEntity();
+        $customerProfile = $this->loggedCustomerProfile();
 
         if ($this->request->is('post')) {
             $data = $this->request->getData();
-            $customer = $this->findOrCreateCustomer(
-                (string)($data['name'] ?? ''),
-                (string)($data['phone'] ?? '')
-            );
+
+            // BUG FIX: Chặn đánh giá theo món — nghiệp vụ chỉ cho phép đánh giá quán.
+            if (!empty($data['product_id'])) {
+                $this->Flash->error('Hệ thống chỉ nhận đánh giá về trải nghiệm quán, không đánh giá từng món.');
+                return $this->redirect(['action' => 'add']);
+            }
+
+            // Khi user đã đăng nhập, ưu tiên dữ liệu từ tài khoản (chống tampering qua form).
+            $name = $customerProfile['name'] ?? (string)($data['name'] ?? '');
+            $phone = $customerProfile['phone'] ?? (string)($data['phone'] ?? '');
+
+            $customer = $this->findOrCreateCustomer($name, $phone);
 
             // Hiển thị error format CỤ THỂ (sai name hay phone) trước khi gom chung.
             if (!$customer && !empty($this->customerErrors)) {
@@ -52,12 +71,15 @@ class ReviewsController extends AppController
                     $this->Flash->error($msg);
                 }
             } elseif ($customer && $customer->customer_id && !empty($data['content'])) {
-                $review = $this->Reviews->patchEntity($review, [
+                $reviewData = [
                     'customer_id' => $customer->customer_id,
                     'rating' => (int)$data['rating'],
                     'content' => trim((string)$data['content']),
                     'is_visible' => false,
-                ]);
+                    // product_id luôn null — đánh giá toàn quán.
+                    'product_id' => null,
+                ];
+                $review = $this->Reviews->patchEntity($review, $reviewData);
 
                 if ($this->Reviews->save($review)) {
                     $this->Flash->success('Cảm ơn bạn đã gửi đánh giá. Đánh giá sẽ hiển thị sau khi quản lý duyệt.');
@@ -70,6 +92,14 @@ class ReviewsController extends AppController
             }
         }
 
-        $this->set(compact('review'));
+        // BUG FIX: Pre-fill form khi đã đăng nhập.
+        // Form->create($review) không bind được field name/phone (không thuộc entity Review)
+        // → truyền default riêng qua $formDefaults thay vì dựa vào 'value' trong control.
+        $formDefaults = [
+            'name' => $customerProfile['name'] ?? '',
+            'phone' => $customerProfile['phone'] ?? '',
+        ];
+
+        $this->set(compact('review', 'customerProfile', 'formDefaults'));
     }
 }

@@ -204,7 +204,13 @@ class OrdersController extends AppController
     public function confirm(int $id)
     {
         $this->request->allowMethod(['post']);
-        $order = $this->getOrderOr404($id);
+        try {
+            $order = $this->fetchTable('Orders')->get($id, [
+                'contain' => ['Reservations'],
+            ]);
+        } catch (\Cake\Datasource\Exception\RecordNotFoundException) {
+            throw new NotFoundException('Không tìm thấy đơn #' . $id);
+        }
 
         if ($order->status !== 'pending') {
             $this->Flash->error('Đơn #' . $id . ' không ở trạng thái chờ xác nhận (hiện: ' . $order->status . ').');
@@ -291,9 +297,19 @@ class OrdersController extends AppController
             return $this->redirect(['action' => 'view', $id]);
         }
 
+        $ordersTable = $this->fetchTable('Orders');
+        $reservationsTable = $this->fetchTable('Reservations');
+
         $order->payment_status = 'paid';
         $order->paid_at = FrozenTime::now();
-        if ($this->fetchTable('Orders')->save($order)) {
+        if ($ordersTable->save($order)) {
+            // Nếu đơn liên kết đặt bàn và cọc chưa được đánh dấu 'paid', cập nhật luôn.
+            if (!empty($order->reservation) && (($order->reservation->deposit_status ?? '') !== 'paid')) {
+                $reservation = $order->reservation;
+                $reservation->deposit_status = 'paid';
+                $reservation->deposit_paid_at = FrozenTime::now();
+                $reservationsTable->save($reservation);
+            }
             $this->Flash->success('Đã ghi nhận thanh toán cho đơn #' . $id . '.');
         } else {
             $this->Flash->error('Không thể ghi nhận thanh toán. Vui lòng thử lại.');

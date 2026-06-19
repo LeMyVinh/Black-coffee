@@ -18,7 +18,7 @@ class ReservationsController extends AppController
     public function beforeFilter(EventInterface $event)
     {
         parent::beforeFilter($event);
-        $this->Authentication->allowUnauthenticated(['index', 'add', 'status', 'pay']);
+        $this->Authentication->allowUnauthenticated(['index', 'add', 'status', 'pay', 'available']);
     }
 
     /**
@@ -30,6 +30,20 @@ class ReservationsController extends AppController
             'keyField' => 'table_id',
             'valueField' => 'table_number',
         ])->orderByAsc('table_number')->all();
+
+        // Provide full table array for the view fallback (avoid undefined variable warnings)
+        $cafeTable = $this->fetchTable('CafeTables');
+        $schema = $cafeTable->getSchema();
+        $select = ['table_id', 'table_number', 'capacity', 'status'];
+        if ($schema->hasColumn('pos_x') && $schema->hasColumn('pos_y')) {
+            $select[] = 'pos_x';
+            $select[] = 'pos_y';
+        }
+        $allTables = $cafeTable->find()
+            ->select($select)
+            ->orderAsc('table_number')
+            ->all()
+            ->toArray();
 
         $availableTables = [];
         $reservationTime = $this->request->getQuery('reservation_time');
@@ -104,11 +118,19 @@ class ReservationsController extends AppController
                             return $this->redirect(['action' => 'status', $reservation->reservation_id]);
                         }
                         // Save fail nhưng không ném exception → in lỗi entity.
-                        foreach ($reservation->getErrors() as $msgs) {
-                            foreach ($msgs as $msg) {
-                                $this->Flash->error((string)$msg);
-                            }
+                        $cafeTable = $this->fetchTable('CafeTables');
+                        $schema = $cafeTable->getSchema();
+                        $select = ['table_id', 'table_number', 'capacity', 'status'];
+                        if ($schema->hasColumn('pos_x') && $schema->hasColumn('pos_y')) {
+                            $select[] = 'pos_x';
+                            $select[] = 'pos_y';
                         }
+                        // Ensure $allTables is populated for the view fallback
+                        $allTables = $cafeTable->find()
+                            ->select($select)
+                            ->orderAsc('table_number')
+                            ->all()
+                            ->toArray();
                     } catch (DatabaseException) {
                         // Lý do bỏ tên biến: chỉ cần biết đụng unique-index race
                         // (2 khách click cùng giây), không log chi tiết exception ở đây.
@@ -122,7 +144,65 @@ class ReservationsController extends AppController
             }
         }
 
-        $this->set(compact('reservation', 'tables', 'customerProfile'));
+        // Ensure $allTables is always defined for the view fallback.
+        if (!isset($allTables)) {
+            $cafeTable = $this->fetchTable('CafeTables');
+            $schema = $cafeTable->getSchema();
+            $select = ['table_id', 'table_number', 'capacity', 'status'];
+            if ($schema->hasColumn('pos_x') && $schema->hasColumn('pos_y')) {
+                $select[] = 'pos_x';
+                $select[] = 'pos_y';
+            }
+            $allTables = $cafeTable->find()
+                ->select($select)
+                ->orderAsc('table_number')
+                ->all()
+                ->toArray();
+        }
+
+        $this->set(compact('reservation', 'tables', 'customerProfile', 'allTables'));
+    }
+
+    /**
+     * Returns JSON describing cafe tables and availability for a given time.
+     * Used by the client-side floorplan to render selectable tables.
+     */
+    public function available()
+    {
+        $this->request->allowMethod(['get']);
+        $reservationTime = (string)$this->request->getQuery('reservation_time');
+
+        $cafeTable = $this->fetchTable('CafeTables');
+        $schema = $cafeTable->getSchema();
+        $select = ['table_id', 'table_number', 'capacity', 'status'];
+        if ($schema->hasColumn('pos_x') && $schema->hasColumn('pos_y')) {
+            $select[] = 'pos_x';
+            $select[] = 'pos_y';
+        }
+        $tables = $cafeTable->find()
+            ->select($select)
+            ->orderAsc('table_number')
+            ->all()
+            ->toArray();
+
+        $availableIds = [];
+        if ($reservationTime) {
+            $availableIds = $this->getAvailableTableIds($reservationTime);
+        }
+
+        $out = array_map(function ($t) use ($availableIds) {
+            return [
+                'table_id' => (int)$t->table_id,
+                'table_number' => $t->table_number,
+                'capacity' => (int)$t->capacity,
+                'status' => $t->status,
+                'is_available' => in_array($t->table_id, $availableIds, true),
+            ];
+        }, $tables);
+
+        $this->set(compact('out'));
+        $this->viewBuilder()->setClassName('Json');
+        $this->viewBuilder()->setOption('serialize', ['out']);
     }
 
     /**

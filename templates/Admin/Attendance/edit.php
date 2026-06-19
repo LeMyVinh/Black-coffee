@@ -1,5 +1,9 @@
 <?php $this->assign('title', 'Sửa chấm công'); ?>
 
+<div class="admin-toolbar" style="margin-bottom:16px;">
+    <?= $this->Html->link('← Quay lại danh sách', ['action' => 'index'], ['class' => 'secondary-action']) ?>
+</div>
+
 <section class="admin-panel">
     <?= $this->Form->create($attendance, ['class' => 'admin-form']) ?>
     <?= $this->Form->control('employee_id', ['label' => 'Nhân viên', 'type' => 'select', 'options' => $employees, 'empty' => 'Chọn nhân viên']) ?>

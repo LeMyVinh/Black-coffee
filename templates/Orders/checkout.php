@@ -7,8 +7,10 @@
  * @var array $products
  * @var float $total
  * @var array|null $customerProfile
+ * @var array $paymentPreview
  */
 $this->assign('title', 'Thanh toán');
+$paymentPreview = $paymentPreview ?? ['deposit' => 0.0, 'payable' => $total ?? 0.0];
 ?>
 
 <section class="checkout-page">
@@ -118,6 +120,16 @@ $this->assign('title', 'Thanh toán');
                                 <span>Tổng tiền</span>
                                 <strong><?= h(number_format($total, 0, '.', ',')) ?>₫</strong>
                             </div>
+                            <?php if ($paymentPreview['deposit'] > 0): ?>
+                                <div class="summary-row" style="color:#155724;">
+                                    <span>Trừ tiền cọc đặt bàn</span>
+                                    <strong>− <?= h(number_format($paymentPreview['deposit'], 0, '.', ',')) ?>₫</strong>
+                                </div>
+                                <div class="summary-row summary-total">
+                                    <span>Dự kiến cần trả</span>
+                                    <strong><?= h(number_format($paymentPreview['payable'], 0, '.', ',')) ?>₫</strong>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </aside>

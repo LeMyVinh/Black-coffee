@@ -108,6 +108,9 @@ $renderStars = function (int $rating): string {
                                 <small><?= h($review->created_at) ?></small>
                             </div>
                         </div>
+                        <?php if (!empty($review->product)): ?>
+                            <span class="rv-list-product">☕ <?= h($review->product->name) ?></span>
+                        <?php endif; ?>
                         <?= $renderStars($rating) ?>
                         <p class="rv-list-content"><?= nl2br(h($review->content)) ?></p>
                     </article>
@@ -359,6 +362,16 @@ $renderStars = function (int $rating): string {
     font-size: 18px;
     letter-spacing: 2px;
     margin-bottom: 12px;
+}
+.rv-list-product {
+    display: inline-block;
+    background: #fff8e7;
+    color: #c8932e;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
 }
 .rv-list-stars .star-on { color: #f5c97b; }
 .rv-list-stars .star-off { color: #e0d4c0; }

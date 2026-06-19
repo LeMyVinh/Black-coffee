@@ -77,6 +77,25 @@ class AttendanceController extends AppController
     }
 
     /**
+     * POST /admin/attendance/delete/{id}
+     *
+     * Cho phép admin xóa bản ghi chấm công sai (vd staff quét nhầm QR).
+     */
+    public function delete(int $id)
+    {
+        $this->request->allowMethod(['post', 'delete']);
+        $attendance = $this->Attendance->get($id);
+
+        if ($this->Attendance->delete($attendance)) {
+            $this->Flash->success('Đã xóa bản ghi chấm công #' . $id . '.');
+        } else {
+            $this->Flash->error('Không thể xóa bản ghi chấm công.');
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+
+    /**
      * Trang QR DYNAMIC dành cho admin treo trên màn hình ở quầy.
      *
      * Spec §4-6: token đổi liên tục (mặc định 20 giây/lần) + ONE-TIME-USE.

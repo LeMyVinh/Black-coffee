@@ -43,6 +43,9 @@ class AppController extends Controller
 
         $this->loadComponent('Flash');
         $this->loadComponent('Authentication.Authentication');
+        // Note: do not explicitly load a Paginator component here to avoid
+        // conflicts with framework-provided pagination handling. Controllers
+        // can still call $this->paginate() as needed.
 
         /*
          * Enable the following component for recommended CakePHP form protection settings.

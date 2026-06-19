@@ -25,13 +25,19 @@
  */
 $this->assign('title', 'Thanh toán đơn hàng');
 
-$amount = (int)$order->total_amount;
+// Controller đã resolve reservation + tính sẵn (tránh logic lặp ở view).
+$paymentSummary = $paymentSummary ?? ['raw_total' => (float)$order->total_amount, 'deposit' => 0.0, 'payable' => (float)$order->total_amount];
+$rawTotal = (float)$paymentSummary['raw_total'];
+$deposit = (float)$paymentSummary['deposit'];
+$payable = (float)$paymentSummary['payable'];
+
+$amount = (int)$payable;
 $phone = $order->customer->phone ?? '';
 $orderCode = 'OD' . str_pad((string)$order->order_id, 3, '0', STR_PAD_LEFT);
 
 // VietQR image: nội dung gồm cả mã đơn + SĐT để staff/admin dễ đối soát.
 $qrUrl = '';
-if ($order->payment_status === 'unpaid') {
+if ($order->payment_status === 'unpaid' && $payable > 0) {
     $qrUrl = 'https://img.vietqr.io/image/MB-0986418199-compact.png'
         . '?amount=' . $amount
         . '&addInfo=' . urlencode("TT $orderCode $phone")
@@ -51,11 +57,30 @@ if ($order->payment_status === 'unpaid') {
             <li><strong>Mã đơn:</strong> <?= h($orderCode) ?></li>
             <li><strong>Khách hàng:</strong> <?= h($order->customer->name ?? '-') ?></li>
             <li><strong>SĐT:</strong> <?= h($phone) ?></li>
-            <li><strong>Tổng tiền:</strong>
-                <span style="color: var(--bc-gold); font-weight:700; font-size:1.1rem;">
-                    <?= h(number_format((float)$order->total_amount, 0, '.', ',')) ?>₫
+            <li><strong>Tổng tiền đơn:</strong>
+                <span style="font-weight:600;">
+                    <?= h(number_format($rawTotal, 0, '.', ',')) ?>₫
                 </span>
             </li>
+            <?php if ($deposit > 0): ?>
+                <li><strong>💰 Tiền cọc đặt bàn:</strong>
+                    <span style="color:#155724; font-weight:600;">
+                        − <?= h(number_format($deposit, 0, '.', ',')) ?>₫
+                    </span>
+                </li>
+                <li style="padding-top:8px; border-top:1px dashed #ddd; margin-top:8px;">
+                    <strong>Còn phải trả:</strong>
+                    <span style="color: var(--bc-gold); font-weight:700; font-size:1.15rem;">
+                        <?= h(number_format($payable, 0, '.', ',')) ?>₫
+                    </span>
+                </li>
+            <?php else: ?>
+                <li><strong>Số tiền cần trả:</strong>
+                    <span style="color: var(--bc-gold); font-weight:700; font-size:1.1rem;">
+                        <?= h(number_format($payable, 0, '.', ',')) ?>₫
+                    </span>
+                </li>
+            <?php endif; ?>
             <li><strong>Trạng thái đơn:</strong> <?= h($order->status) ?></li>
             <li><strong>Trạng thái thanh toán:</strong>
                 <?php
@@ -105,6 +130,12 @@ if ($order->payment_status === 'unpaid') {
             <h3 style="color:#721c24;">✖ Đơn đã hủy</h3>
             <p>Đơn hàng này đã bị hủy, không thể thanh toán nữa.</p>
         </div>
+    <?php elseif ($order->payment_status === 'unpaid' && $payable <= 0): ?>
+        <div class="qr-payment-card" style="border-color:#155724; background:#f1faf3; margin-top:24px;">
+            <h3>✅ Đã đủ tiền cọc</h3>
+            <p>Tiền cọc đặt bàn đã đủ chi trả đơn hàng này. Bạn không cần thanh toán thêm.</p>
+            <p>Vui lòng đợi nhân viên xác nhận tại quầy.</p>
+        </div>
     <?php elseif ($order->payment_status === 'unpaid' && $qrUrl !== ''): ?>
         <div class="qr-payment-card" style="margin-top:24px;">
             <h3>💳 Thanh toán qua QR</h3>
@@ -115,7 +146,18 @@ if ($order->payment_status === 'unpaid') {
             </div>
 
             <div class="qr-info">
-                <p><strong>Số tiền:</strong> <?= h(number_format((float)$order->total_amount, 0, '.', ',')) ?>₫</p>
+                <?php if ($deposit > 0): ?>
+                    <p><strong>Tổng đơn:</strong> <?= h(number_format($rawTotal, 0, '.', ',')) ?>₫</p>
+                    <p><strong>Trừ cọc:</strong> − <?= h(number_format($deposit, 0, '.', ',')) ?>₫</p>
+                    <p style="padding-top:6px; border-top:1px dashed #ccc;">
+                        <strong>Số tiền cần chuyển:</strong>
+                        <span style="color:var(--bc-gold); font-weight:700;">
+                            <?= h(number_format($payable, 0, '.', ',')) ?>₫
+                        </span>
+                    </p>
+                <?php else: ?>
+                    <p><strong>Số tiền:</strong> <?= h(number_format($payable, 0, '.', ',')) ?>₫</p>
+                <?php endif; ?>
                 <p><strong>Nội dung CK:</strong> <code>TT <?= h($orderCode) ?> <?= h($phone) ?></code></p>
                 <p><strong>Ngân hàng:</strong> MB Bank - BLACK COFFEE</p>
             </div>

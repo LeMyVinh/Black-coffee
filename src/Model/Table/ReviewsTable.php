@@ -18,6 +18,9 @@ class ReviewsTable extends Table
         $this->belongsTo('Customers', [
             'foreignKey' => 'customer_id',
         ]);
+        $this->belongsTo('Products', [
+            'foreignKey' => 'product_id',
+        ]);
     }
 
     public function validationDefault(Validator $validator): Validator
